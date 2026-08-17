@@ -2,10 +2,10 @@ from datetime import datetime, timedelta
 from enums import BookStatus
 
 class Transaction:
-    def __init__(self, book, member , borrow_book  , due_date , return_date , penalty ):
+    def __init__(self, book, member , borrow_date  , due_date , return_date , penalty ):
         self.book = book
         self.member = member
-        self.borrow_date = borrow_book
+        self.borrow_date = borrow_date
         self.due_date = due_date # ۱۴ روز مهلت
         self.return_date = return_date  #  کتاب هنوز تحویل داده نشده 
         self.penalty = penalty

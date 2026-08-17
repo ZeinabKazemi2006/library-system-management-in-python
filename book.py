@@ -2,6 +2,10 @@ from enums import BookStatus
 
 class Book:
     
+    # فیلد های مجاز کلاس  book 
+    __slots__ = ["_name", "_writer", "_built_date", "_genre", "_status", "_id", "_reservations"]
+    
+    #Class Variable
     counter = 100
 
     def __init__(self, name, writer, built_date, genre , status, id = f"B-{Book.counter}" ):
@@ -50,7 +54,8 @@ class Book:
     @status.setter
     def status(self, status):
         self._status = status
-
+    
+    #magic methods
     def __str__(self):
         return f"{self.name} ({self.id}) - {self.status.value}"
 

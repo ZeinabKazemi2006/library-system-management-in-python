@@ -303,7 +303,7 @@ class BookManager():
                 # حال کتاب بعد برگردانده شدن در دسترس است باید چک کنیم ایا رزروی برای این کتاب وجود دارد که ددلاین اش را مشخص کنیم.                                           
                 if book.reservations :
                     book.reservations[0].active() # رزرو اول  لیست فعال میشه 
-                    active_first_reservation(book.id)
+                    active_first_reservation_in_json(book.id)
                         
                     
                 print(f"✅ Book '{book.name}' returned by {member.fullname}.")
@@ -315,7 +315,7 @@ class BookManager():
         
         
     @staticmethod 
-    def active_first_reservation(bookId) :
+    def active_first_reservation_in_json(bookId) :
         with open("books.json" , "r" , encoding = "utf-8") as f :
             data = json.load(f)
             
@@ -406,7 +406,7 @@ class BookManager():
             
         if before > after :
             book.reservations[0].active()
-            active_first_reservation(book.id)
+            active_first_reservation_in_json(book.id)
             
         print(f"✅ Book '{book.name}' reserved by {member.fullname} until {reservation.expiry_date}")
         
@@ -448,7 +448,7 @@ class BookManager():
             res = book.reservations[0]
             if res.is_expired == None :
                 res.active()
-                active_first_reservation(book.id)
+                active_first_reservation_in_json(book.id)
         else :
             print("any reservations not found for this book") 
             book.status = BookStatus.AVAILABLE

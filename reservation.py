@@ -2,7 +2,8 @@ from datetime import datetime, timedelta
 from enums import BookStatus
 
 class Reservation:
-    #static 
+    
+    #class variable
     counter = 100
     
     def __init__(self, book, member , expiry_date , is_active):

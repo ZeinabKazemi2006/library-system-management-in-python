@@ -1,9 +1,26 @@
 from datetime import datetime, timedelta
-
+from enums import MembershipLevel
 class UserManager :
-    #static
+    
+    #class variable
     users = []
     
+    @staticmethod
+    def initializing_manager():
+        try :
+            with open("users.json" , "r" , encoding ="utf-8") as f :
+                data = json.load(f)
+            for obj in data :
+                if obj.get["role"] == "manager" :
+                    manamer = Manager(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] )
+                    UserManager.users.append(manager) 
+                    break 
+            
+        except FileNotFoundError :
+            print("⚠️ users.json not found. Starting with empty list.")
+        except Exception as e:
+            print(f"❌ Error loading users: {e}")
+               
     
     @staticmethod
     def load_users_from_json():
@@ -13,9 +30,10 @@ class UserManager :
                 
             for obj in data :
                 if obj.get("role") == "member" :
-                    user = Guesst(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] , obj["expiredDate"] )
+                    membership_level = MembershipLevel(obj["membership_level"])
+                    user = Guesst(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] , obj["expiredDate"] , membership_level , obj["total_books_read"] )
                 elif obj.get("role") == "librarian" :
-                    user = Staff(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] )
+                    user = Librarian(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] )
                 UserManager.users.append(user)  
                 
             print(f"✅ {len(data)} users loaded from JSON.")  
@@ -26,17 +44,21 @@ class UserManager :
             print(f"❌ Error loading users: {e}")
             
                         
-                    
-        
+                
         
     @staticmethod 
-    def add_member( fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate):
+    def add_member( fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate ):
+        
         if UserManager.findUserWithNationalID(nationalID) : #اگر ممبر  وجود داشت . دیکر  اضافه نکن 
             #  جلوگیری از تکراری شدن ممبر ها
             print(f"user with id {nationalID} already exist!")
             return
         
-        member = Guesst( fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate)
+        enterDate = datetime.now()
+        expiredDate = enterDate + timedelta(dayes=365)
+        
+        
+        member = Guesst( fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate , MembershipLevel.BRONZE , total_books_read = 0 )
         UserManager.users.append(member)
         #  ساخت ابجکت برای اضافه کردن به فایل جی سان
         member_obj =   {
@@ -46,8 +68,11 @@ class UserManager :
             "username" : username ,
             "password" : password ,
             "role" : "member",
-            "enterDate" : enterDate ,
-            "expiredDate" : expiredDate
+            "enterDate" : enterDate.isoformat() ,
+            "expiredDate" : expiredDate.isoformat() ,
+            "membership_level" : "bronze" ,
+            "total_books_read" : 0
+            
         }
         
         try :
@@ -67,14 +92,14 @@ class UserManager :
             
   
      @staticmethod 
-    def add_sttaf(fullname , nationalID , phoneNumber , username , password , hiredDate ):
+    def add_librarian(fullname , nationalID , phoneNumber , username , password  ):
         if UserManager.findUserWithNationalID(nationalID) : #اگر ممبر  وجود داشت . دیکر  اضافه نکن 
             #  جلوگیری از تکراری شدن ممبر ها
             print(f"user with id {nationalID} already exist!")
             return
-        
-        sttaf = Staff(fullname , nationalID , phoneNumber , username , password , hiredDate)
-        UserManager.users.append(sttaf)
+        hiredDate = datetime.now()
+        librarian = Librarian(fullname , nationalID , phoneNumber , username , password , hiredDate )
+        UserManager.users.append(librarian)
         
         sttaf_obj =   {
             "fullname" : fullname,
@@ -83,7 +108,7 @@ class UserManager :
             "username" : username ,
             "password" : password ,
             "role" : "librarian",
-            "hiredDate" : hiredDate 
+            "hiredDate" : hiredDate.isoformat()
         }
         
         try :

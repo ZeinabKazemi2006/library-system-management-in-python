@@ -1,11 +1,26 @@
-class User(Person):
+class User:
     
     def __init__(self , fullname , nationalID , phoneNumber , username , password , role):
-        super().__init__(fullname , nationalID , phoneNumber)
+        
+        self._fullname = fullname 
+        self._nationalID = nationalID 
+        self._phoneNumber = phoneNumber 
         self._username = username 
         self._password = password 
         self._role = role
-        
+    
+    #read-only    
+    @property 
+    def nationalID(self):
+        return self._nationalID 
+    
+    @property
+    def fullname(self):
+        return self._fullname 
+    
+    @property 
+    def phoneNumber(self):
+        return self._phoneNumber 
     
     @property
     def username(self):

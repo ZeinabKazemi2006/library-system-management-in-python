@@ -3,14 +3,14 @@ from enums import UserRole , MembershipLevel
 
 class Guesst(User) :
     
-    def __init__(self , fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate ):
+    def __init__(self , fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate ,membership_level , total_books_read):
         super().__init__(fullname , nationalID , phoneNumber , username , password , UserRole.MEMBER )
         self._borrowed_books = []  # لیست کتاب‌های امانت گرفته
         self._reserved_books = [] # لیست کتاب های رزور شده 
         self._enterDate = enterDate
         self._expiredDate = expiredDate 
-        self.membership_level = MembershipLevel.BRONZE  # در ابتدای ساخت  کاربر  سطح عضویت کاربر برنز است .
-        self.total_books_read = 0 
+        self.membership_level = membership_level  # در ابتدای ساخت  کاربر  سطح عضویت کاربر برنز است .
+        self.total_books_read = total_books_read
         
     def update_membership_level(self):
         
@@ -38,18 +38,6 @@ class Guesst(User) :
         else:
             return 3
         
-    def getExtendingDays(self):
-        if self.membership_level == MembershipLevel.PLATINUM :
-            return 7 
-        elif self.membership_level == MembershipLevel.GOLD :
-            return 5 
-        elif self.membership_level == MembershipLevel.SILVER :
-            return 3 
-        else :
-            return 0
-            
-        
-       
         
     def borrow_book(self, book):
         self._borrowed_books.append(book)

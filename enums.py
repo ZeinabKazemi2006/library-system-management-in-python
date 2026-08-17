@@ -12,6 +12,7 @@ class BookStatus(Enum):
 class UserRole(Enum):
     MEMBER = "member"           # عضو عادی
     LIBRARIAN = "librarian"     # کتابدار  
+    MANAGER = "manager"         #  مدیر سیستم / ادمین 
     
     
 class MembershipLevel(Enum):

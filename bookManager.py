@@ -68,9 +68,7 @@ class BookManager():
     
         except FileNotFoundError :
             BookManager.transactions = []        
-                 
-       
-    import json
+   
     @staticmethod
     def add_book(name, writer, built_date, genre):
         # ساختن کتاب جدید (با ID خودکار)
@@ -251,6 +249,7 @@ class BookManager():
             book.status = BookStatus.BORROWED 
             BookManager.update_book_status( bookID , BookManager.BORROWED )
             member.borrow_book(book)  # اضافه کردن کتاب به لیست کتاب های قرض گرفته شده کاربر
+            UserManager.add_book_to_list_of_borrowedBook_user(bookID , memberNationalID)
         
             transaction = Transaction(book, member , borrow_date = datetime.now() , due_date = datetime.now() + timedelta(days=14) , return_date = None , penalty = 0 )
             BookManager.transactions.append(transaction) 
@@ -298,6 +297,7 @@ class BookManager():
                     json.dump(data , f) 
                 
                 member.return_book(book) # پاک کردن کتاب برگردانده شده از لیست کتاب های قرض گرفته شده کاربر
+                UserManager.remove_book_from_list_of_borrowedBook_user(bookID , memberNationalID)
                 check_expired_reservations(book)
                 check_expired_reservations_inJson(book.id)
                 # حال کتاب بعد برگردانده شدن در دسترس است باید چک کنیم ایا رزروی برای این کتاب وجود دارد که ددلاین اش را مشخص کنیم.                                           
@@ -374,6 +374,7 @@ class BookManager():
         check_expired_reservations_inJson(book.id)
         
         member.reserve_book(book) #اضافه کردن به لیست رزرو های کاربر 
+        UserManager.add_book_to_list_of_reservedBook_user(bookID , nationalID)
         reservation =  Reservation(book , member ) 
         
         if book.reservations :
@@ -453,7 +454,7 @@ class BookManager():
             print("any reservations not found for this book") 
             book.status = BookStatus.AVAILABLE
             update_book_status( book.id , BookStatus.AVAILABLE)
-            borrow_book(bookID , nationalID)
+            BookManager.borrow_book(bookID , nationalID)
             return   
         
         if  res.member.nationalID != nationalID  :
@@ -465,7 +466,9 @@ class BookManager():
         checkCountOfborrowedBooksByMember(member) # اگه اوکی بود برنامه ادامه میدهد  
         res.borrow()
         member.borrow_book(book)  # اضافه کردن کتاب به لیست کتاب های قرض گرفته شده کاربر
+        UserManager.add_book_to_list_of_borrowedBook_user(bookID , nationalID) 
         member.cancel_reserve_book(book) # حذف کتاب از لیست رزرو های کاربر
+        UserManager.remove_book_from_list_of_reservedBook_user(bookID , nationalID)
         check_actived_reservations(book) # حذف رزرو های غیر فعال
         check_actived_reservations_inJson(book.id)
         
@@ -525,6 +528,7 @@ class BookManager():
                 BookManager.update_book_status(book.id , BookStatus.RESERVED )
                     
         member.cancel_reserve_book(res.book) # حذف کتاب از لیست رزرو های کاربر
+        UserManager.remove_book_from_list_of_reservedBook_user(bookID , nationalID)
         print(f"✅ Reservation for '{res.book.name}' cancelled.")
         return True
     

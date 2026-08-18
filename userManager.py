@@ -1,5 +1,6 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta , isoformat
 from enums import MembershipLevel
+import BookManager
 class UserManager :
     
     #class variable
@@ -27,25 +28,98 @@ class UserManager :
         try :
             with open("users.json" , "r" , encoding = "utf-8") as f :
                 data = json.load(f) #list of users
-                
+            
+        except FileNotFoundError:
+            print("⚠️ users.json not found. Starting with empty list.")
+            return
+        except Exception as e:
+            print(f"❌ Error loading users: {e}")
+        else :
             for obj in data :
                 if obj.get("role") == "member" :
                     membership_level = MembershipLevel(obj["membership_level"])
                     user = Guesst(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] , obj["expiredDate"] , membership_level , obj["total_books_read"] )
+                    for bookID in obj["borrowd_books"] :
+                       book =  BookManager.findBookWithID(bookID)
+                       user.borrowed_books.append(book)
+                    for bookResId in obj["reserved_books"] :
+                        bookRes = BookManager.findBookWithID(bookResId)
+                        user.reserved_books.append(bookRes)
+                 
                 elif obj.get("role") == "librarian" :
                     user = Librarian(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] )
                 UserManager.users.append(user)  
                 
-            print(f"✅ {len(data)} users loaded from JSON.")  
+            print(f"✅ {len(data)} users loaded from JSON.")      
             
-        except FileNotFoundError:
+    @staticmethod
+    def add_book_to_list_of_borrowedBook_user(bookID , memberNationalID):
+        try :
+            with open("users.json" , "r" , encoding = "utf-8") as f :
+                data = json.load(f)
+        except FileNotFoundError :
             print("⚠️ users.json not found. Starting with empty list.")
-        except Exception as e:
+            return
+        except Exception as e :
             print(f"❌ Error loading users: {e}")
-            
-                        
+        else :
+            for obj in data :
+                if obj["nationalID"] == memberNationalID :
+                    obj["borrowd_books"].append(bookID)
+            with open("users.json" , "w" , encoding="utf-8") as f :
+                json.dump( data , f , indent = 4)   
                 
-        
+    @staticmethod
+    def remove_book_from_list_of_borrowedBook_user(bookID , memberNationalID):
+        try :
+            with open("users.json" , "r" , encoding = "utf-8") as f :
+                data = json.load(f)
+        except FileNotFoundError :
+            print("⚠️ users.json not found. Starting with empty list.")
+            return
+        except Exception as e :
+            print(f"❌ Error loading users: {e}")
+        else :
+            for obj in data :
+                if obj["nationalID"] == memberNationalID :
+                    obj["borrowd_books"].remove(bookID)
+            with open("users.json" , "w" , encoding="utf-8") as f :
+                json.dump( data , f , indent = 4)   
+     
+    @staticmethod
+    def add_book_to_list_of_reservedBook_user(bookID , memberNationalID) :
+        try :
+            with open("users.json" , "r" , encoding = "utf-8") as f :
+                data = json.load(f)
+        except FileNotFoundError :
+            print("⚠️ users.json not found. Starting with empty list.")
+            return
+        except Exception as e :
+            print(f"❌ Error loading users: {e}")
+        else :
+            for obj in data :
+                if obj["nationalID"] == memberNationalID :
+                    obj["reserved_books"].append(bookID)
+            with open("users.json" , "w" , encoding="utf-8") as f :
+                json.dump( data , f , indent = 4)     
+                
+    @staticmethod
+    def remove_book_from_list_of_reservedBook_user(bookID , nationalID):
+        try :
+            with open("users.json" , "r" , encoding = "utf-8") as f :
+                data = json.load(f)
+        except FileNotFoundError :
+            print("⚠️ users.json not found. Starting with empty list.")
+            return
+        except Exception as e :
+            print(f"❌ Error loading users: {e}")
+        else :
+            for obj in data :
+                if obj["nationalID"] == memberNationalID :
+                    obj["reserved_books"].remove(bookID)
+            with open("users.json" , "w" , encoding="utf-8") as f :
+                json.dump( data , f , indent = 4)     
+
     @staticmethod 
     def add_member( fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate ):
         
@@ -72,7 +146,9 @@ class UserManager :
             "expiredDate" : expiredDate.isoformat() ,
             "membership_level" : "bronze" ,
             "total_books_read" : 0
-            
+             "borrowd_books" : [] ,
+             "reserved_books" : []
+             
         }
         
         try :

@@ -5,10 +5,8 @@ class Book:
     # فیلد های مجاز کلاس  book 
     __slots__ = ["_name", "_writer", "_built_date", "_genre", "_status", "_id", "_reservations"]
     
-    #Class Variable
-    counter = 100
 
-    def __init__(self, name, writer, built_date, genre , status, id = f"B-{Book.counter}" ):
+    def __init__(self, name, writer, built_date, genre , status, id ):
         self._name = name
         self._writer = writer
         self._built_date = built_date

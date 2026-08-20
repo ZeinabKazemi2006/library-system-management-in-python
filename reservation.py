@@ -42,5 +42,6 @@ class Reservation:
         return True
          
     def __str__(self):
-        status = "Active" if self.is_active else "Expired/Cancelled"
-        return f"{self.book.name} reserved by {self.member.fullname} - {status}"
+        status = "🟢 Active" if self.is_active else "🔴 Expired/Cancelled"
+        expiry = self.expiry_date.strftime("%Y-%m-%d %H:%M") if self.expiry_date else "No expiry"
+        return f"📌 {self.reservationID} | {self.book.name} | {self.member.fullname} | {status} | Expires: {expiry}"

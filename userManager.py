@@ -121,7 +121,7 @@ class UserManager :
                 json.dump( data , f , indent = 4)     
 
     @staticmethod 
-    def add_member( fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate ):
+    def add_member( fullname , nationalID , phoneNumber , username , password  ):
         
         if UserManager.findUserWithNationalID(nationalID) : #اگر ممبر  وجود داشت . دیکر  اضافه نکن 
             #  جلوگیری از تکراری شدن ممبر ها
@@ -201,7 +201,7 @@ class UserManager :
         print(f"✅ Sttaf '{fullname}' added successfully!")      
         
     @staticmethod     
-    def removeUser(self , nationalID):
+    def remove_user(self , nationalID):
         user = findUserWithNationalID(nationalID)
         if not user :
             print(f"user with id {nationalID} not found!")
@@ -231,8 +231,8 @@ class UserManager :
         for user in UserManager.users :
             if user.nationalID == id :
                 return user 
-        print("user not found!")
-        return False         
+        print(f"user with national id {id} not found!")
+        return None         
     
     
     @staticmethod 
@@ -286,3 +286,46 @@ class UserManager :
             json.dump( data , f)
             
         return True 
+    
+    @staticmethod
+    def show_all_users():
+        if not UserManager.users:
+            print("\n📭 No users found.")
+            return
+    
+        # تفکیک کاربران بر اساس نقش
+        admins = []
+        librarians = []
+        members = []
+    
+        for user in UserManager.users:
+            if user.role == UserRole.MANAGER:
+                admins.append(user)
+            elif user.role == UserRole.LIBRARIAN:
+                librarians.append(user)
+            elif user.role == UserRole.MEMBER:
+                members.append(user)
+    
+        print("\n👥 All Users:")
+        print("=" * 70)
+    
+        # ۱. نمایش ادمین‌ها
+        if admins:
+            print("\n🔹 Admins:")
+            for admin in admins:
+                print(f"  - {admin.fullname} | {admin.nationalID} | {admin.username}")
+    
+        # ۲. نمایش کتابدارها
+        if librarians:
+            print("\n🔸 Librarians:")
+            for librarian in librarians:
+                print(f"  - {librarian.fullname} | {librarian.nationalID} | {librarian.username}")
+    
+        # ۳. نمایش اعضا
+        if members:
+            print("\n🔹 Members:")
+            for member in members:
+                print(f"  - {member.fullname} | {member.nationalID} | {member.username} | Level: {member.membership_level.value}")
+    
+        print("\n" + "=" * 70)
+        print(f"📊 Total Users: {len(UserManager.users)}")

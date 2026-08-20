@@ -72,11 +72,12 @@ class BookManager():
     @staticmethod
     def add_book(name, writer, built_date, genre):
         # ساختن کتاب جدید (با ID خودکار)
-        Book.counter += len(BookManager.books)
-        book = Book(name, writer, built_date, genre, BookStatus.AVAILABLE) # با ایدی تولید شده 
+        size = len(BookManager.books)
+        book_id = BookManager.books[size - 1].id
+        num_id = int(book_id.split("-")[1])
+        book = Book(name, writer, built_date, genre, status = BookStatus.AVAILABLE , id = f"B-{num_id + 1}") # با ایدی تولید شده 
         BookManager.books.append(book)
-        Book.counter = 100
-
+    
         # خواندن فایل موجود
         try:
             with open("books.json", "r", encoding="utf-8") as f:
@@ -90,7 +91,7 @@ class BookManager():
             "writer": writer,
             "built_date": built_date,
             "genre": genre,
-            "id" : book.id , 
+            "id" : f"B-{num_id + 1}" , 
             "status": "available" , 
             "reservations" : []
         }
@@ -200,7 +201,41 @@ class BookManager():
         if member.getTotalBorrowedBooks >=  member.get_borrow_limit() :
             print(f"you can borrows only { member.get_borrow_limit()} books  at the same time !")
             return None
-    
+        
+    @staticmethod
+    def show_all_books():
+        if not BookManager.books:
+            print("\n📭 No books available.")
+            return
+
+        print("\n📚 List of Books:")
+        for book in BookManager.books:
+            print(f"{book.id} | {book.name} | {book.writer} | {book.status.value}")   
+             
+    @staticmethod
+    def show_overdue_books():
+    overdue_books = []
+    today = datetime.now()
+
+    for trans in BookManager.transactions:
+        if trans.return_date is None and trans.due_date < today:
+            overdue_books.append(trans)
+
+    if not overdue_books:
+        print("\n✅ No overdue books.")
+        return
+
+    print("\n📕 Overdue Books:")
+    print("-" * 60)
+    for trans in overdue_books:
+        days_late = (today - trans.due_date).days
+        print(f"Book: {trans.book.name}")
+        print(f"Member: {trans.member.fullname}")
+        print(f"Due Date: {trans.due_date.strftime('%Y-%m-%d')}")
+        print(f"Days Late: {days_late} days")
+        print(f"Penalty: {days_late * 2000:,} Toman")
+        print("-" * 60)      
+        
     @staticmethod
     def add_trans_to_json(transaction):
         trans_obj = {
@@ -409,7 +444,7 @@ class BookManager():
             book.reservations[0].active()
             active_first_reservation_in_json(book.id)
             
-        print(f"✅ Book '{book.name}' reserved by {member.fullname} until {reservation.expiry_date}")
+        print(f"✅ Book '{book.name}' reserved by {member.fullname} ")
         
         
     @staticmethod

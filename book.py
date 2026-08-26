@@ -3,7 +3,7 @@ from enums import BookStatus
 class Book:
     
     # فیلد های مجاز کلاس  book 
-    __slots__ = ["_name", "_writer", "_built_date", "_genre", "_status", "_id", "_reservations"]
+    # __slots__ = ["_name", "_writer", "_built_date", "_genre", "_status", "_id", "_reservations"]
     
 
     def __init__(self, name, writer, built_date, genre , status, id ):
@@ -16,6 +16,7 @@ class Book:
         self.reservations =  []
         
     def is_borrowed(self): 
+        from bookManager import BookManager
         # اگر کتابی تراکنش فعال داشته باشد در دست امانت است
         if BookManager.transactions : #  چک کردن اینکه تراکنش هایی موجود باشد 
             for transaction in BookManager.transactions :

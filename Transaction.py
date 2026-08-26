@@ -23,8 +23,8 @@ class Transaction:
         return days * 2000  # ۲۰۰۰ تومان برای هر روز دیرکرد
 
     def return_book(self): # بازگشت کتاب 
+        from bookManager import BookManager
         self.return_date = datetime.now() # تاریخ بازگشت 
         self.penalty = self.calculate_penalty()
-        self.book.status = BookStatus.AVAILABLE  # کتاب در دسترس میشود 
         BookManager.update_book_status( self.book.id , BookStatus.AVAILABLE )
         return self.penalty

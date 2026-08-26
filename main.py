@@ -1,14 +1,14 @@
-import BookManager
-import UserManager
-import Reservation
-from enums import UserRole, BookStatus, MembershipLevel 
+from bookManager import BookManager
+from userManager import UserManager
+from reservation import Reservation
+from enums import BookStatus, UserRole, MembershipLevel
 from datetime import datetime
 
 # ========== مقداردهی اولیه ==========
-UserManager.initializing_manager()  # ساخت ادمین
-BookManager.load_books_from_json()  # بارگذاری کتاب‌ها
-BookManager.load_trans_from_json()  # بارگذاری تراکنش‌ها
+BookManager.load_books_from_json()  # بارگذاری اولیه کتاب‌ها
 UserManager.load_users_from_json()  # بارگذاری کاربران
+BookManager.load_list_reserve_of_book_from_json()  #بارگزاری  لیست رزرو های هر کتاب 
+BookManager.load_trans_from_json()  # بارگذاری تراکنش‌ها
 
 # ========== متغیر گلوبال ==========
 current_user = None
@@ -22,7 +22,7 @@ def main_menu():
         print("2. Register")
         print("3. Exit")
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
             login()
@@ -58,9 +58,10 @@ def member_menu():
         print("4. Renew Book")
         print("5. Show My Books")
         print("6. Show My Reserves")
-        print("7. Logout")
+        print("7. Cancel Reservation")
+        print("8. Logout")
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
             BookManager.show_all_books()
@@ -75,6 +76,8 @@ def member_menu():
         elif choice == "6":
             show_my_reserves()
         elif choice == "7":
+            cancel_reservation()    
+        elif choice == "8":
             current_user = None
             print("👋 Logged out successfully!")
             break
@@ -95,7 +98,7 @@ def librarian_menu():
         print("8. Show All Users")
         print("9. Logout")
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
             add_book()
@@ -147,7 +150,7 @@ def admin_menu():
         print(" 13. Logout")
         print("=" * 40)
 
-        choice = input("Enter your choice: ")
+        choice = input("Enter your choice: ").strip()
 
         if choice == "1":
             BookManager.show_all_books()
@@ -211,7 +214,7 @@ def remove_user():
 
 def renew_membership():
     nationalID = input("Enter Member's National ID: ")
-    UserManager.membership_renewal(nationalID)
+    UserManager.membershipـrenewal(nationalID)
 
 def borrow_book():
     nationalID = input("Enter Member's National ID: ")
@@ -238,6 +241,13 @@ def reserve_book():
     global current_user
     book_id = input("Enter Book's ID: ")
     BookManager.reserve_book(book_id, current_user.nationalID)
+    
+def cancel_reservation():
+    global current_user 
+    book_id = input("Enter Book's ID: ")
+    BookManager.cancel_reservation(book_id , current_user.nationalID)
+    
+        
 
 def renew_book():
     global current_user
@@ -247,23 +257,41 @@ def renew_book():
 def show_my_books():
     global current_user
     user = UserManager.findUserWithNationalID(current_user.nationalID)
-    if user and user.borrowed_books:
-        for book in user.borrowed_books:
-            print(f"{book.id} | {book.name} | {book.writer} | {book.status.value}")
-    else:
+    if not user:
+        print("❌ User not found.")
+        return
+
+    if not user.borrowed_books:
         print("\n📭 You have no borrowed books.")
+        return
+
+    print("\n📋 Your Borrowed Books:")
+    for book in user.borrowed_books:
+        if book:
+            print(f"{book.id} | {book.name} | {book.writer} | {book.status.value}")
+        else:
+            print("⚠️ A borrowed book is missing (None).")
 
 def show_my_reserves():
     global current_user
     user = UserManager.findUserWithNationalID(current_user.nationalID)
-    if user and user.reserved_books:
-        for book in user.reserved_books:
-            print(f"{book.id} | {book.name} | {book.writer} | {book.status.value}")
-    else:
+    if not user:
+        print("❌ User not found.")
+        return
+
+    if not user.reserved_books:
         print("\n📭 You have no reserved books.")
+        return
+
+    print("\n📋 Your Reserved Books:")
+    for book in user.reserved_books:
+        if book:
+            print(f"{book.id} | {book.name} | {book.writer} | {book.status.value}")
+        else:
+            print("⚠️ A reserved book is missing (None).")
 
 def show_all_transactions():
-     if not BookManager.transactions:
+    if not BookManager.transactions:
         print("\n📭 No transactions found.")
         return
 
@@ -289,12 +317,15 @@ def show_all_transactions():
     
 
 def show_all_reservations():
+    has_reserve = False
     for book in BookManager.books:
         if book.reservations:
+            has_reserve = True
             print(f"\n📌 Reservations for {book.id}:")
             for res in book.reservations:
                 print(res)
-
+    if not has_reserve :
+        print("There is no reservation.")
 
 def update_book_status():
     book_id = input("Enter Book's ID: ")
@@ -321,7 +352,6 @@ def update_book_status():
 
     if choice in status_map:
         BookManager.update_book_status(book_id, status_map[choice])
-        print("✅ Book status updated.")
     else:
         print("❌ Invalid choice.")
 

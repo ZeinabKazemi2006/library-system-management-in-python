@@ -1,30 +1,17 @@
-from datetime import datetime, timedelta , isoformat
-from enums import MembershipLevel
-import BookManager
+from datetime import datetime, timedelta 
+from enums import UserRole , MembershipLevel
+from Guesst import Guesst
+from Manager import Manager
+from Librarian import Librarian
+import json
+
 class UserManager :
-    
     #class variable
     users = []
     
     @staticmethod
-    def initializing_manager():
-        try :
-            with open("users.json" , "r" , encoding ="utf-8") as f :
-                data = json.load(f)
-            for obj in data :
-                if obj.get["role"] == "manager" :
-                    manamer = Manager(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] )
-                    UserManager.users.append(manager) 
-                    break 
-            
-        except FileNotFoundError :
-            print("⚠️ users.json not found. Starting with empty list.")
-        except Exception as e:
-            print(f"❌ Error loading users: {e}")
-               
-    
-    @staticmethod
     def load_users_from_json():
+        from  bookManager import BookManager 
         try :
             with open("users.json" , "r" , encoding = "utf-8") as f :
                 data = json.load(f) #list of users
@@ -34,21 +21,39 @@ class UserManager :
             return
         except Exception as e:
             print(f"❌ Error loading users: {e}")
+            
         else :
+            user = None
             for obj in data :
-                if obj.get("role") == "member" :
+                if obj["role"] == "manager" :
+                    user = Manager(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] )
+                    
+                elif obj.get("role") == "member" :
                     membership_level = MembershipLevel(obj["membership_level"])
-                    user = Guesst(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] , obj["expiredDate"] , membership_level , obj["total_books_read"] )
-                    for bookID in obj["borrowd_books"] :
-                       book =  BookManager.findBookWithID(bookID)
-                       user.borrowed_books.append(book)
-                    for bookResId in obj["reserved_books"] :
-                        bookRes = BookManager.findBookWithID(bookResId)
-                        user.reserved_books.append(bookRes)
-                 
+                    enterDate = datetime.fromisoformat(obj["enterDate"])
+                    expiredDate = datetime.fromisoformat(obj["expiredDate"])
+                    user = Guesst(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , enterDate , expiredDate , membership_level , obj["total_books_read"] )
+                    if obj["borrowd_books"] :
+                        for bookID in obj["borrowd_books"] :
+                            book =  BookManager.findBookWithID(bookID)
+                            if book :
+                                user.borrowed_books.append(book)
+                            else :     
+                                print(f"⚠️ Book with ID {bookID} not found. Skipping.")
+                    if  obj["reserved_books"] :
+                        for bookResId in obj["reserved_books"] :
+                            bookRes = BookManager.findBookWithID(bookResId)
+                            if bookRes :
+                                user.reserved_books.append(bookRes)
+                            else :
+                                print(f"⚠️ Book with ID {bookID} not found. Skipping.")
+   
                 elif obj.get("role") == "librarian" :
-                    user = Librarian(obj["fullname"] , obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , obj["enterDate"] )
-                UserManager.users.append(user)  
+                    hiredDate = datetime.fromisoformat(obj["hiredDate"])
+                    user = Librarian(obj["fullname"] ,  obj["nationalID"] , obj["phoneNumber"] , obj["username"] , obj["password"] , hiredDate )
+                
+                if user :
+                    UserManager.users.append(user)  
                 
             print(f"✅ {len(data)} users loaded from JSON.")      
             
@@ -70,7 +75,7 @@ class UserManager :
                 json.dump( data , f , indent = 4)   
                 
     @staticmethod
-    def remove_book_from_list_of_borrowedBook_user(bookID , memberNationalID):
+    def remove_book_from_list_of_borrowedBook_user(bookID , member):
         try :
             with open("users.json" , "r" , encoding = "utf-8") as f :
                 data = json.load(f)
@@ -81,8 +86,11 @@ class UserManager :
             print(f"❌ Error loading users: {e}")
         else :
             for obj in data :
-                if obj["nationalID"] == memberNationalID :
+                if obj["nationalID"] == member.nationalID :
                     obj["borrowd_books"].remove(bookID)
+                    obj["total_books_read"] += 1
+                    obj["membership_level"] = member.membership_level.value
+                    
             with open("users.json" , "w" , encoding="utf-8") as f :
                 json.dump( data , f , indent = 4)   
      
@@ -115,7 +123,7 @@ class UserManager :
             print(f"❌ Error loading users: {e}")
         else :
             for obj in data :
-                if obj["nationalID"] == memberNationalID :
+                if obj["nationalID"] == nationalID :
                     obj["reserved_books"].remove(bookID)
             with open("users.json" , "w" , encoding="utf-8") as f :
                 json.dump( data , f , indent = 4)     
@@ -129,7 +137,7 @@ class UserManager :
             return
         
         enterDate = datetime.now()
-        expiredDate = enterDate + timedelta(dayes=365)
+        expiredDate = enterDate + timedelta(days=365)
         
         
         member = Guesst( fullname , nationalID , phoneNumber , username , password , enterDate , expiredDate , MembershipLevel.BRONZE , total_books_read = 0 )
@@ -145,7 +153,7 @@ class UserManager :
             "enterDate" : enterDate.isoformat() ,
             "expiredDate" : expiredDate.isoformat() ,
             "membership_level" : "bronze" ,
-            "total_books_read" : 0
+            "total_books_read" : 0 , 
              "borrowd_books" : [] ,
              "reserved_books" : []
              
@@ -156,18 +164,16 @@ class UserManager :
                 data = json.load(f) #list of users
         except FileNotFoundError:
             data = []
-        
             
-        new_data = data.append(member_obj)
+        data.append(member_obj)
         with open("users.json" , "w" , encoding ="utf-8") as f : 
-            json.dump( new_data , f)
+            json.dump( data , f)
             
         print(f"✅ Member '{fullname}' added successfully!")        
                 
                    
-            
   
-     @staticmethod 
+    @staticmethod 
     def add_librarian(fullname , nationalID , phoneNumber , username , password  ):
         if UserManager.findUserWithNationalID(nationalID) : #اگر ممبر  وجود داشت . دیکر  اضافه نکن 
             #  جلوگیری از تکراری شدن ممبر ها
@@ -194,23 +200,38 @@ class UserManager :
             data = []
         
             
-        new_data = data.append(sttaf_obj)
+        data.append(sttaf_obj)
         with open("users.json" , "w" , encoding ="utf-8") as f : 
-            json.dump( new_data , f)
+            json.dump( data , f)
             
         print(f"✅ Sttaf '{fullname}' added successfully!")      
         
     @staticmethod     
-    def remove_user(self , nationalID):
-        user = findUserWithNationalID(nationalID)
+    def remove_user(nationalID):
+        from  bookManager import BookManager 
+        user = UserManager.findUserWithNationalID(nationalID)
+        
         if not user :
             print(f"user with id {nationalID} not found!")
             return
         
+        if user.role == UserRole.MEMBER and user.borrowed_books:
+            borrowed_books_copy = user.borrowed_books.copy()
+            for book in borrowed_books_copy:
+                print(f"🔄 Returning borrowed book: {book.name}")
+                BookManager.return_book(book.id, nationalID)
+            
+        #  کنسل کردن رزرو های کاربر که این رزرو ها در نهایت حذف میشوند هم از لیست رزرو های کتاب و هم از فایل جی سان و همچنین وضعیت کتاب بعد از  کنسل شدن رزرو بررسی و اپدیت میشود هم در لیست هم در فایل جی سان
+        if user.role == UserRole.MEMBER and user.reserved_books :
+            reserved_books_copy = user.reserved_books.copy() 
+            for book_item in reserved_books_copy :
+                BookManager.cancel_reservation(book_item.id , nationalID)
+       
         # در صورتی که ممبر وجود داشت
         # حذف ممبر از لیست 
         UserManager.users.remove(user)
-
+        
+        # حذف ممبر از  فایل جی سان
         try :
             with open("users.json" , "r" , encoding = "utf-8") as f :
                 data = json.load(f) #list of users
@@ -231,7 +252,6 @@ class UserManager :
         for user in UserManager.users :
             if user.nationalID == id :
                 return user 
-        print(f"user with national id {id} not found!")
         return None         
     
     
@@ -263,6 +283,7 @@ class UserManager :
             return 
         
         if member.role != UserRole.MEMBER :
+            print(f"user with id {nationalID} in not a member.")
             return
         
         if member.expiredDate > datetime.now() :

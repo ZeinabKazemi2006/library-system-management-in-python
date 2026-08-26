@@ -1,10 +1,50 @@
 [
-     {
-            "fullname" : "admin",
-            "nationalID" : "091111111" ,
-            "phoneNumber" : "090111111",
-            "username" : "admin" ,
-            "password" : "admin123" ,
-            "role" : "manager"
-        }
+    {
+        "fullname": "ali karimi",
+        "nationalID": "0911111111",
+        "phoneNumber": "09054951294",
+        "username": "admin",
+        "password": "admin123",
+        "role": "manager"
+    },
+    {
+        "fullname": "nima",
+        "nationalID": "0928594778",
+        "phoneNumber": "09158005739",
+        "username": "nima",
+        "password": "nima123",
+        "role": "librarian",
+        "hiredDate": "2026-08-23T20:13:30.241758"
+    },
+    {
+        "fullname": "zeinabkazemi",
+        "nationalID": "0928594777",
+        "phoneNumber": "09014641709",
+        "username": "zeinabk",
+        "password": "zeinab2006",
+        "role": "member",
+        "enterDate": "2026-08-26T15:05:37.615744",
+        "expiredDate": "2027-08-26T15:05:37.615744",
+        "membership_level": "bronze",
+        "total_books_read": 1,
+        "borrowd_books": [],
+        "reserved_books": [
+            "B-125",
+            "B-130"
+        ]
+    },
+    {
+        "fullname": "hesam",
+        "nationalID": "092569823",
+        "phoneNumber": "0901234556",
+        "username": "hesam",
+        "password": "hesam2003",
+        "role": "member",
+        "enterDate": "2026-08-26T19:48:35.650467",
+        "expiredDate": "2027-08-26T19:48:35.650467",
+        "membership_level": "bronze",
+        "total_books_read": 0,
+        "borrowd_books": [],
+        "reserved_books": []
+    }
 ]

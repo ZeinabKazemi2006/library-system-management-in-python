@@ -368,14 +368,47 @@ def remove_book():
     BookManager.remove_book(book_id)
 
 def search_books():
-    query = input("Enter book title or writer: ")
-    results = BookManager.search_books(query)
+    while True:
+        print("\n🔍 Search Books:")
+        print("1. Search by Title")
+        print("2. Search by Writer")
+        print("3. Search by Title or Writer (All)")
+        print("4. Cancel")
+
+        choice = input("Enter your choice (1-4): ").strip()
+
+        if choice == "1":
+            search_type = "title"
+            break
+        elif choice == "2":
+            search_type = "writer"
+            break
+        elif choice == "3":
+            search_type = "all"
+            break
+        elif choice == "4":
+            print("❌ Search cancelled.")
+            return
+        else:
+            print("❌ Invalid choice. Please enter a number between 1 and 4.")
+
+    query = input("Enter search keyword: ").strip()
+
+    if not query:
+        print("❌ Please enter a search keyword.")
+        return
+
+    results = BookManager.search_books(query, search_type)
+
     if results:
+        print(f"\n📚 Found {len(results)} book(s):")
+        print("-" * 60)
         for book in results:
-            print(f"{book.id} | {book.name} | {book.writer}")
+            print(f"{book.id} | {book.name} | {book.writer} | {book.status.value}")
     else:
         print("❌ No books found.")
-
+        
+        
 def show_logs():
     print("📋 Logs feature not implemented yet.")
 

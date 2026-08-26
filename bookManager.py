@@ -309,6 +309,30 @@ class BookManager():
             print(f"Days Late: {days_late} days")
             print(f"Penalty: {days_late * 2000:,} Toman")
             print("-" * 60)      
+            
+    @staticmethod
+    def search_books(query, search_type="all"):
+        if not query or not query.strip():
+            print("⚠️ Please enter a search term.")
+            return []
+    
+        query = query.lower().strip()
+        results = []
+    
+        for book in BookManager.books:
+            match = False
+    
+            if search_type == "title":
+                match = query in book.name.lower()
+            elif search_type == "writer":
+                match = query in book.writer.lower()
+            else:  # all
+                match = query in book.name.lower() or query in book.writer.lower()
+    
+            if match:
+                results.append(book)
+    
+        return results        
         
     @staticmethod
     def add_trans_to_json(transaction):
